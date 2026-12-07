@@ -6,11 +6,11 @@ import "net/http"
 type RequestOption func(*requestOpts)
 
 type requestOpts struct {
-	skipLog            bool
-	traceID            string
-	tags               map[string]string
-	obfuscatedHeaders  []string
-	extraHeaders       http.Header
+	skipLog           bool
+	traceID           string
+	tags              map[string]string
+	obfuscatedHeaders []string
+	extraHeaders      http.Header
 }
 
 func defaultRequestOpts() *requestOpts {
