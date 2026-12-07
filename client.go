@@ -79,7 +79,7 @@ func (c *Client) Close() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 
-		_ = c.telemetryManager.Shutdown(ctx)
+		_ = c.telemetryManager.Shutdown(ctx) //nolint:errcheck // Close returns nothing; flushing telemetry on close is best-effort
 	}
 }
 
@@ -190,10 +190,10 @@ func (c *Client) shouldRetry(resp *http.Response, err error) bool {
 
 func (c *Client) calcBackoff(attempt int) time.Duration {
 	base := float64(c.config.Retry.MinBackoff) * math.Pow(2, float64(attempt))
-	max := float64(c.config.Retry.MaxBackoff)
+	maxBackoff := float64(c.config.Retry.MaxBackoff)
 
-	if base > max {
-		base = max
+	if base > maxBackoff {
+		base = maxBackoff
 	}
 
 	jitter := base * (0.5 + rand.Float64()*0.5)
@@ -282,7 +282,7 @@ func (c *Client) logRequestError(ctx context.Context, req *http.Request, ro *req
 // --- HTTP Methods ---
 
 func (c *Client) doSimple(ctx context.Context, method, url string, opts []RequestOption) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, method, url, nil)
+	req, err := http.NewRequestWithContext(ctx, method, url, http.NoBody)
 	if err != nil {
 		return nil, err
 	}
