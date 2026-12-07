@@ -278,7 +278,6 @@ func (c *Client) logRequestError(ctx context.Context, req *http.Request, ro *req
 	c.config.Logger.Error(ctx, "HTTP request failed", fields)
 }
 
-
 // --- HTTP Methods ---
 
 func (c *Client) doSimple(ctx context.Context, method, url string, opts []RequestOption) (*http.Response, error) {
