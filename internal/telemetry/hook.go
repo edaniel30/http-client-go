@@ -133,12 +133,12 @@ func spanName(method, host string) string {
 
 // serverAddress returns the host without the port, and the port: the one in
 // the URL, or the scheme's default (0 when unknown).
-func serverAddress(u *url.URL) (string, int) {
-	host := u.Hostname()
+func serverAddress(u *url.URL) (host string, port int) {
+	host = u.Hostname()
 
 	if p := u.Port(); p != "" {
-		if port, err := strconv.Atoi(p); err == nil {
-			return host, port
+		if n, err := strconv.Atoi(p); err == nil {
+			return host, n
 		}
 	}
 
