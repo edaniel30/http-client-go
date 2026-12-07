@@ -146,7 +146,7 @@ func TestClient_Close(t *testing.T) {
 
 	client.Close()
 
-	_, err = client.Get(context.Background(), "http://example.com")
+	_, err = client.Get(context.Background(), "http://example.com") //nolint:bodyclose // the client is closed, there is no response
 	assert.ErrorIs(t, err, ErrClientClosed)
 }
 
@@ -193,7 +193,7 @@ func TestClient_Do_Error(t *testing.T) {
 	require.NoError(t, err)
 
 	req, _ := http.NewRequestWithContext(context.Background(), http.MethodGet, "http://192.0.2.1/timeout", nil)
-	resp, err := client.Do(context.Background(), req)
+	resp, err := client.Do(context.Background(), req) //nolint:bodyclose // the request times out, there is no response
 
 	assert.Error(t, err)
 	assert.Nil(t, resp)
@@ -504,7 +504,7 @@ func TestClient_Retry_RespectsContextCancellation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 
-	_, err = client.Get(ctx, server.URL)
+	_, err = client.Get(ctx, server.URL) //nolint:bodyclose // the request times out, there is no response
 	assert.Error(t, err)
 }
 
@@ -630,7 +630,7 @@ func TestDecodeJSON_Success(t *testing.T) {
 	client, err := New(DefaultConfig())
 	require.NoError(t, err)
 
-	resp, err := client.Get(context.Background(), server.URL)
+	resp, err := client.Get(context.Background(), server.URL) //nolint:bodyclose // DecodeJSON closes the body
 	require.NoError(t, err)
 
 	result, err := DecodeJSON[response](resp)
@@ -649,7 +649,7 @@ func TestDecodeJSON_InvalidJSON(t *testing.T) {
 	client, err := New(DefaultConfig())
 	require.NoError(t, err)
 
-	resp, err := client.Get(context.Background(), server.URL)
+	resp, err := client.Get(context.Background(), server.URL) //nolint:bodyclose // DecodeJSON closes the body
 	require.NoError(t, err)
 
 	type response struct {
@@ -681,7 +681,6 @@ func TestRequestError(t *testing.T) {
 		assert.Contains(t, err.Error(), "http://example.com")
 		assert.ErrorIs(t, err, context.DeadlineExceeded)
 	})
-
 }
 
 func TestResponseDecodeError(t *testing.T) {
@@ -892,7 +891,7 @@ func TestClient_Hooks_OnError(t *testing.T) {
 	client, err := New(DefaultConfig(), WithHooks(hook), WithTimeout(1*time.Millisecond))
 	require.NoError(t, err)
 
-	_, err = client.Get(context.Background(), "http://192.0.2.1/timeout")
+	_, err = client.Get(context.Background(), "http://192.0.2.1/timeout") //nolint:bodyclose // the request times out, there is no response
 	assert.Error(t, err)
 
 	require.Len(t, hook.errorCalls, 1)
