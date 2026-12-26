@@ -5,7 +5,7 @@ on:
     branches: [main, develop]
 
 env:
-  GO_VERSION: "1.26.11" # a patched Go: govulncheck fails on known standard library vulnerabilities
+  GO_VERSION: "1.26.12" # a patched Go: govulncheck fails on known standard library vulnerabilities
   COVERAGE_THRESHOLD: 90
   # Pinned: a new version can rename settings (exhaustive `map` became `mapliteral`)
   GOLANGCI_LINT_VERSION: "v2.15.0"
