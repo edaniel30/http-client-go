@@ -18,7 +18,8 @@ user, err := httpclient.DecodeJSON[User](resp) // closes the body
 
 ## Stack
 
-Go 1.26 (`go.mod`: `go 1.26.4`; CI builds with 1.26.11). Runtime dependencies: OpenTelemetry
+Go 1.26 (`go.mod`: `go 1.26.4`, `toolchain go1.26.12`; CI builds with 1.26.12, a patched release
+govulncheck accepts). Runtime dependencies: OpenTelemetry
 (trace SDK, OTLP/HTTP exporter). Tests: `testing`, `net/http/httptest`, testify, the OTel in-memory
 exporter. No Docker, no external services.
 
@@ -33,12 +34,11 @@ golangci-lint run                 # lint (.golangci.yml; CI pins v2.15.0)
 govulncheck ./...                 # vulnerabilities (CI job Security)
 go mod tidy && git diff --exit-code go.mod go.sum   # CI fails on an untidy module
 go vet ./...
-go test -coverprofile=coverage.out -covermode=atomic .   # coverage exactly as CI measures it
-go tool cover -func=coverage.out | grep total
+make test-coverage                # coverage report; fails under 90 %, like CI
 ```
 
-`make test-coverage` reads a `.coverignore` the repo does not have: use the two `go test`/`go tool
-cover` lines above instead.
+`make test-coverage` and the CI *Coverage* job measure the same thing: the root package, with
+`internal/telemetry` excluded (listed in `.coverignore`), against the same 90 % threshold.
 
 ## Layout
 
@@ -93,7 +93,8 @@ One public package, `httpclient`, at the root; everything users must not import 
 
 ## Testing
 
-- CI fails under **90 %** total coverage of the root package (`go test ... .`); keep new code covered.
+- `make test-coverage` and CI fail under **90 %** total coverage of the root package; keep new code
+  covered. A package left out of the measure goes in `.coverignore` with the reason.
 - Tests are black-box against `httptest.NewServer`; hand-written `mockLogger`/`mockHook` in
   `client_test.go`; telemetry asserts spans with `tracetest.NewInMemoryExporter`.
 - `require` for what the test needs to continue, `assert` for the checks; table-driven with `t.Run`
