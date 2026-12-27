@@ -1,0 +1,8 @@
+# Coverage Ignore Patterns
+# Packages excluded from `make test-coverage`, one grep pattern per line.
+# CI measures the root package only (`go test -coverprofile=coverage.out .`),
+# so the local report excludes the same packages.
+
+# Telemetry: OTLP exporter setup needs a collector; the span hook is tested
+# in its own package but is not part of the CI coverage measure.
+/internal/telemetry
