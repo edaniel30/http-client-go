@@ -34,7 +34,7 @@ golangci-lint run                 # lint (.golangci.yml; CI pins v2.15.0)
 govulncheck ./...                 # vulnerabilities (CI job Security)
 go mod tidy && git diff --exit-code go.mod go.sum   # CI fails on an untidy module
 go vet ./...
-make test-coverage                # coverage report; fails under 90 %, like CI
+make test-coverage                # coverage report; fails on a failing test or under 90 %, like CI
 ```
 
 `make test-coverage` and the CI *Coverage* job measure the same thing: the root package, with
