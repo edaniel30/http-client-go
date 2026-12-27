@@ -1,5 +1,9 @@
 .PHONY: test test-unit test-integration test-coverage test-coverage-html test-race setup clean
 
+# pipefail: a failing `go test` piped into grep fails the target
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+
 COVERAGE_THRESHOLD=90
 COVERAGE_FILE=coverage.out
 
