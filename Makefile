@@ -1,6 +1,6 @@
 .PHONY: test test-unit test-integration test-coverage test-coverage-html test-race setup clean
 
-COVERAGE_THRESHOLD=80
+COVERAGE_THRESHOLD=90
 COVERAGE_FILE=coverage.out
 
 test:
